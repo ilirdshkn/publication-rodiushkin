@@ -2,13 +2,16 @@
 
 import csv
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
-from src.models import Publication
+from src.models import Journal, Publication
 from src.normalize import normalize_doi, normalize_issn
+
+logger = logging.getLogger("publications")
 
 
 class CrossrefDate(BaseModel):
@@ -92,3 +95,60 @@ def to_publication(work: CrossrefWork) -> Publication:
         authors=[author_name(a) for a in work.author],
         issns=issns,
     )
+
+
+def check_publications(
+    records: list[dict[str, Any]],
+) -> tuple[list[Publication], list[tuple[str | None, str]]]:
+    """Выполняет входной контроль и приводит записи к модели Publication."""
+    accepted, rejected = check_records(records)
+    publications: list[Publication] = []
+    for work in accepted:
+        try:
+            publications.append(to_publication(work))
+        except ValueError as error:
+            rejected.append((work.doi, str(error)))
+    return publications, rejected
+
+
+def load_registry_rows(path: Path) -> list[str]:
+    """Возвращает строки справочника изданий без заголовка."""
+    if not path.exists():
+        raise FileNotFoundError(f"справочник изданий не найден: {path}")
+    rows = path.read_text(encoding="utf-8").splitlines()
+    if len(rows) < 2:
+        raise ValueError(f"справочник изданий пуст: {path}")
+    logger.info("загружено записей справочника: %d", len(rows) - 1)
+    return rows[1:]
+
+
+def journal_from_row(row: list[str]) -> Journal:
+    """Строит издание из строки справочника."""
+    if len(row) != 4:
+        raise ValueError(f"неверное число столбцов: {len(row)}")
+    title, issn_print, issn_online, level_text = (part.strip() for part in row)
+    if level_text and not level_text.isdigit():
+        raise ValueError(f"недопустимый уровень: {level_text}")
+    level = int(level_text) if level_text else None
+    return Journal(
+        title=title,
+        issn_print=normalize_issn(issn_print) if issn_print else None,
+        issn_online=normalize_issn(issn_online) if issn_online else None,
+        level=level,
+    )
+
+
+def load_registry(path: Path) -> dict[str, Journal]:
+    """Читает справочник изданий и возвращает словарь по ISSN (задание 1)."""
+    registry: dict[str, Journal] = {}
+    for number, row in enumerate(
+        csv.reader(load_registry_rows(path)), start=2
+    ):
+        try:
+            journal = journal_from_row(row)
+        except ValueError as error:
+            raise ValueError(f"{path}, строка {number}: {error}") from error
+        for issn in (journal.issn_print, journal.issn_online):
+            if issn:
+                registry[issn] = journal
+    return registry
