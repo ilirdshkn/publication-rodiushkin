@@ -1,32 +1,44 @@
 [project]
-name = "publications"
-version = "0.1.0"
-description = "Add your description here"
+name = "publications-rodushkin"
+version = "1.0.0"
+description = "Система проверки публикаций кафедры (РОСБИОТЕХ, АСУБП): сведение выгрузки, нечёткое сопоставление, распределение фонда, сверка с сервисом метаданных и служебная записка."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "pandas>=3.1.2",
-    "pydantic>=2.14.4",
+    "pydantic",
+    "pandas",
+    "pyarrow>=26.0.1",
+    "polars>=2.2.0",
+    "duckdb>=2.0.1",
+    "pandera>=0.36.0",
+    "rapidfuzz>=3.14.7",
+    "scipy>=1.18.1",
 ]
 
 [dependency-groups]
 dev = [
-    "hypothesis>=6.170.33",
-    "mypy>=2.4.1",
-    "pytest>=9.2.0",
-    "ruff>=0.17.6",
+    "ruff",
+    "mypy",
+    "pytest",
+    "hypothesis>=6.170.32",
+    "pandas-stubs>=3.1.2.261202",
+    "scipy-stubs>=1.18.1.1",
+    "httpx",
+    "tenacity",
+    "docxtpl",
+    "python-docx",
+    "respx",
 ]
-
 
 [tool.ruff]
 line-length = 79
-exclude = ["checks", "sandbox"]
-
 
 [tool.ruff.lint]
 extend-select = ["E", "W"]
 
+[tool.ruff.lint.per-file-ignores]
+"checks/*.py" = ["BLE001"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-

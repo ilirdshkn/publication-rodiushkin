@@ -62,7 +62,7 @@ def check_function(func: Any, cases: list[Any], title: str) -> None:
         except NotImplementedError:
             report(False, f"{title}: функция не реализована")
             return
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             actual = f"исключение {type(error).__name__}"
         report(actual == expected, f"{title}({value!r}) -> {actual!r}")
 
@@ -131,9 +131,13 @@ def check_loaders() -> None:
         with log.open(encoding="utf-8", newline="") as file:
             rows = list(csv.reader(file))
         count = len(rows) - 1
-        report(count in (6, 7), f"перечень отклонённых записей: записей {count}")
+        report(
+            count in (6, 7), f"перечень отклонённых записей: записей {count}"
+        )
     else:
-        report(False, "нет перечня отклонённых записей data/output/rejected.csv")
+        report(
+            False, "нет перечня отклонённых записей data/output/rejected.csv"
+        )
 
 
 if __name__ == "__main__":

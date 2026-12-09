@@ -8,7 +8,10 @@ from src.models import CheckResult, Decision
 
 
 def decide(year: int, level: int | None, rules: Criteria) -> Decision:
-    """Решение зависит только от аргументов функции."""
+    """Решение зависит только от аргументов функции.
+
+    Реализуется в п. 4.3 указаний по пункту 3.1 лекции 3.
+    """
     if not rules.year_from <= year <= rules.year_to:
         return Decision.REJECTED
     if level is None:
@@ -35,7 +38,7 @@ def decide_all(
     results: list[CheckResult] = []
     for publication, journal, confidence in matched:
         level = journal.level if journal is not None else None
-        if publication.year is None:  # штатная ситуация
+        if publication.year is None:
             decision, reason = Decision.MANUAL, "год выхода не указан"
         else:
             decision = decide(publication.year, level, rules)

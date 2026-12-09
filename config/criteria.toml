@@ -1,6 +1,49 @@
+# Критерии проверки публикаций (учебный пример)
 [criteria]
 basis = "Положение о стимулирующих выплатах, п. 3.2 (учебный пример)"
 year_from = 2025
 year_to = 2025
-max_level = 2  # уровень издания не ниже У2
+max_level = 2
 registry_version = "учебный справочник от 01.09.2026"
+
+# Требования к качеству сведённой таблицы
+[quality]
+min_share = 0.9
+
+# Условия премирования (учебный пример)
+[bonus]
+basis = "Положение о премировании за публикации, п. 2.1 (учебный пример)"
+department = "АСУБП"
+level_1 = 60000
+level_2 = 30000
+person_cap = 100000
+fund = 600000
+
+# Правила сопоставления по названию
+[matching]
+auto_accept = 95
+manual_review = 85
+author_accept = 100
+author_review = 95
+
+[matching.abbreviations]
+"вестн" = "вестник"
+"изв" = "известия"
+"тр" = "труды"
+"j" = "journal"
+"int" = "international"
+
+
+[api]
+base_url = "http://127.0.0.1:8765"
+mailto = "student@example.org"
+timeout = 30.0
+attempts = 4
+backoff = 0.5
+max_wait = 4.0
+concurrency = 5
+
+[memo]
+recipient = "Директору института ПИИТМ"
+sender = "Заведующему кафедрой АСУБП"
+signer = "Директор института ПИИТМ"

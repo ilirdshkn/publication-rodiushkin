@@ -53,7 +53,7 @@ def check_criteria(tmp: Path) -> Any:
     try:
         rules = load_criteria(Path("config/criteria.toml"))
         report(True, "Критерии: файл config/criteria.toml загружен")
-    except Exception as error:  # noqa: BLE001 — сообщаем о любой ошибке
+    except Exception as error:
         report(False, f"Критерии: config/criteria.toml не загружен: {error}")
         return None
     report(
@@ -303,7 +303,7 @@ def guarded(check: Any, *args: Any) -> None:
             where = where.tb_next
         name = where.tb_frame.f_code.co_name if where else "?"
         report(False, f"Функция {name} ещё не реализована")
-    except Exception as error:  # noqa: BLE001 — сообщаем о любой ошибке
+    except Exception as error:
         report(False, f"{type(error).__name__}: {error}")
 
 

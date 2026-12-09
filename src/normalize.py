@@ -1,4 +1,4 @@
-"""Нормализация идентификаторов DOI и ISSN."""
+"""Нормализация идентификаторов публикаций."""
 
 import re
 
@@ -14,20 +14,22 @@ DOI_PREFIXES = (
 
 
 def normalize_issn(value: str | None) -> str | None:
-    """Приводит ISSN к восьми символам или возвращает None."""
+    """Удаляет разделители, приводит ISSN к верхнему регистру."""
     if not value:
         return None
-    chars = "".join(c for c in value.upper() if c.isalnum())
+    chars = "".join(char for char in value.upper() if char.isalnum())
     return chars if ISSN_PATTERN.fullmatch(chars) else None
 
 
 def normalize_doi(value: str | None) -> str | None:
-    """Приводит DOI к каноническому виду или возвращает None."""
-    if value is None or value == "":
+    """Нормализует DOI по правилам практической работы № 2."""
+    if value is None:
         return None
-    text = value.strip().lower()
+    result = value.strip().lower()
+    if not result:
+        return None
     for prefix in DOI_PREFIXES:
-        if text.startswith(prefix):
-            text = text[len(prefix) :]
+        if result.startswith(prefix):
+            result = result[len(prefix) :]
             break
-    return text if DOI_PATTERN.fullmatch(text) else None
+    return result if DOI_PATTERN.fullmatch(result) else None

@@ -14,9 +14,9 @@ from src.models import CheckResult, Decision
 class Report:
     """Результат проверки: служебная записка и протокол."""
 
-    memo: str  # текст служебной записки
-    protocol: list[CheckResult]  # решение по каждой публикации
-    rejected: list[tuple[Any, str]]  # перечень отклонённых записей
+    memo: str
+    protocol: list[CheckResult]
+    rejected: list[tuple[Any, str]]
 
 
 def build_report(

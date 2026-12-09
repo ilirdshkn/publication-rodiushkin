@@ -12,3 +12,20 @@ wheels/
 # Файлы с паролями и ключами доступа
 .env
 .hypothesis/
+
+# Кэш инструментов
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+data/output/check.log
+data/output/memo.txt
+data/output/protocol.csv
+data/output/*.parquet
+data/output/bonus_draft.csv
+data/output/bonus_verified.csv
+data/output/bonus_final.csv
+data/output/review_service.csv
+data/output/review_authors.csv
+data/output/review_journals.csv
+data/output/*.db

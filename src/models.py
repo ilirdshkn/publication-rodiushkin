@@ -1,4 +1,4 @@
-"""Модель данных сквозной задачи: перечисления и классы данных."""
+"""Типизированная модель предметной области публикаций."""
 
 from dataclasses import dataclass, field
 from datetime import date
@@ -6,7 +6,7 @@ from enum import Enum
 
 
 class Quartile(Enum):
-    """Квартиль издания."""
+    """Квартиль научного издания."""
 
     Q1 = 1
     Q2 = 2
@@ -15,7 +15,7 @@ class Quartile(Enum):
 
 
 class Decision(Enum):
-    """Решение по публикации."""
+    """Решение по результатам проверки публикации."""
 
     ACCEPTED = "засчитана"
     REJECTED = "не засчитана"
@@ -29,7 +29,7 @@ class Journal:
     title: str
     issn_print: str | None
     issn_online: str | None
-    level: int | None  # None — уровень не указан
+    level: int | None
     quartiles: dict[str, Quartile] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -37,25 +37,9 @@ class Journal:
             raise ValueError(f"недопустимый уровень: {self.level}")
 
 
-@dataclass(frozen=True)
-class CheckResult:
-    """Результат проверки одной публикации."""
-
-    doi: str | None
-    decision: Decision
-    reason: str  # обоснование решения
-    registry_version: str  # версия справочника изданий
-    checked_on: date  # дата проверки
-    confidence: float  # степень достоверности: от 0 до 1
-
-    def __post_init__(self) -> None:
-        if not 0 <= self.confidence <= 1:
-            raise ValueError(f"недопустимая степень: {self.confidence}")
-
-
 @dataclass
 class Publication:
-    """Публикация из выгрузки (требования таблицы 2.3)."""
+    """Публикация из внешнего источника."""
 
     title: str
     year: int | None
@@ -66,6 +50,24 @@ class Publication:
 
     def __post_init__(self) -> None:
         if not self.title.strip():
-            raise ValueError("название публикации не может быть пустым")
+            raise ValueError("название публикации не должно быть пустым")
         if self.year is not None and not 1900 <= self.year <= 2100:
-            raise ValueError(f"недопустимый год: {self.year}")
+            raise ValueError(f"недопустимый год публикации: {self.year}")
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    """Неизменяемый результат проверки публикации."""
+
+    doi: str | None
+    decision: Decision
+    reason: str
+    registry_version: str
+    checked_on: date
+    confidence: float
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.confidence <= 1:
+            raise ValueError(
+                f"недопустимая степень достоверности: {self.confidence}"
+            )

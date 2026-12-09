@@ -4,9 +4,9 @@ from dataclasses import dataclass
 @dataclass
 class Publication:
     title: str
-    authors: str  # авторы через запятую
+    authors: str
     year: str
-    doi: str = ""  # пустая строка — DOI не указан
+    doi: str = ""
     issn: str = ""
 
 
